@@ -16,6 +16,12 @@
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
+            <!-- LAUNCHER entry: Boox lists only apps with an icon in App Freeze / Auto-start,
+                 so without it koho cannot be exempted from freezing. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
         </activity>
     </application>
 </manifest>

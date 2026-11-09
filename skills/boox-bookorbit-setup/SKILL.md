@@ -100,9 +100,15 @@ armeabi-v7a), not by assumption. Existing books in `/sdcard/Books` are reused; d
 
 ## 5. Home -> KOReader (launcher)
 
-Boox auto-freezes (disables) third-party apps (`isAutoFreeze` in logcat); a frozen KOReader or koho makes
-Home fall back to the Boox launcher or a chooser. The user must turn auto-freeze off for KOReader and `koho`
-in Apps -> App Management (observed: not settable over adb on tested firmware).
+Boox auto-freezes (disables) third-party apps (`isAutoFreeze` in logcat, `enabled=3` in `dumpsys package`); a
+frozen KOReader or koho makes Home fall back to the Boox launcher or a chooser, and a reboot re-freezes them.
+The user must, for **both KOReader and KOReader Home (koho)**: turn **App Freeze** off and turn **Auto start** on
+(Boox settings, App Freeze and Auto-start lists; the exact path differs per firmware, and App Management /
+Battery screens on Go 6 did not have it). Not settable over adb. koho only appears in those lists because its
+manifest has a LAUNCHER entry; keep it.
+
+Do not open Boox settings activities over adb (`am start -n com.onyx/...`): on e-ink they render blank and the
+user must be rescued with `input keyevent KEYCODE_HOME`. `am start -a android.settings.HOME_SETTINGS` is fine.
 
 Build and install (the signing key is created once in `~/.config/koho/` and must be kept):
 ```bash
@@ -115,7 +121,11 @@ Then, one command at a time, checking each result (`ADB="adb -s SERIAL"`):
 3. `$ADB shell pm enable io.github.michalkozik.koho` and `... pm enable org.koreader.launcher` (check "new state: enabled").
 4. Launch both explicitly: `am start -n io.github.michalkozik.koho/.Home` and KOReader; confirm they open.
 5. Only then `$ADB shell pm set-home-activity io.github.michalkozik.koho/.Home`; verify with the resolve-activity command.
-6. Ask the user to test Home, a sleep/wake cycle and a reboot; re-check `enabled=1`.
+6. Ask the user to **also pick KOReader Home in the system UI** (Default apps -> Home app, opened by
+   `am start -a android.settings.HOME_SETTINGS`). After a reboot Boox reset the `pm set-home-activity` choice
+   to its own launcher on Go 6; the UI choice stuck.
+7. Ask the user to test Home, a sleep/wake cycle and a **reboot**; re-check `enabled=` (0 or 1 is fine, 3 is
+   frozen) and the HOME resolve-activity. Only a reboot proves it.
 
 Revert at any time (touches no data): `$ADB shell pm set-home-activity <saved original component>`
 (on Boox usually `com.onyx/.StartupActivity`). koho's recovery chain if KOReader is unavailable: stock Boox

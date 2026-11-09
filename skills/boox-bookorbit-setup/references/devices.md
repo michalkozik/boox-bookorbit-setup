@@ -9,7 +9,7 @@ launcher result other than untested), **partial** = some steps tried, **untested
 
 | Model | Android | ABI | Display | Firmware | Status | Developer options path | Launcher step | Notes |
 |---|---|---|---|---|---|---|---|---|
-| Boox Go 6 | 11 | arm64-v8a | monochrome | 2026-05-25 (4.2) | verified | Apps tab, then the hamburger menu (owner report; exact tap target not recorded) | `pm set-home-activity` worked | Stock About Device has no Build number. Auto-freeze must be turned off in App Management. |
+| Boox Go 6 | 11 | arm64-v8a | monochrome | 2026-05-25 (4.2) | verified | Apps tab, then the hamburger menu (owner report; exact tap target not recorded) | `pm set-home-activity` worked | Stock About Device has no Build number. Turn App Freeze off and Auto start on for KOReader and KOReader Home (koho needs its LAUNCHER entry to be listed); pick Home app in system Default apps after install, a reboot reset the adb choice. |
 | Boox Note Air 5 C | 15 | arm64-v8a | color (Kaleido) | 2026-08-03 (4.2.1) | partial | USB debugging enabled; exact path not recorded | untested | Read-only inventory only. adb sees `/sdcard/note` almost empty (notes are in the app's private DB); Notes backup lands in `/sdcard/note/backup/local`. Color contrast and refresh behaviour untested. |
 
 ## How to add your device

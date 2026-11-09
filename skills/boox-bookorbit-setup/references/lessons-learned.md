@@ -14,6 +14,17 @@
 - Boox **auto-freeze** (`isAutoFreeze:true` in logcat) re-disables third-party apps, including
   KOReader and any custom launcher. Symptom: Home shows a chooser or the stock launcher. Fix: turn
   auto-freeze off per app in Apps → App Management (UI only).
+- Freeze is per app and survives only if turned off per app. A launcher without an icon (HOME filter only)
+  is not listed in Boox App Freeze / Auto start, so it cannot be exempted and gets re-frozen (`enabled=3`)
+  at every reboot. Fix: add a LAUNCHER intent filter to koho, then switch App Freeze off and Auto start on for
+  KOReader and KOReader Home. The log line `isAutoFreeze:false` for the package confirms it.
+- After a reboot the default HOME went back to the stock Boox launcher even with koho enabled; setting it again
+  in the system UI (Default apps -> Home app) fixed it, adb `pm set-home-activity` alone did not stay.
+- Opening Boox settings activities directly over adb (`com.onyx/...AppManagementActivity`) leaves a blank
+  e-ink screen; recover with `input keyevent KEYCODE_HOME`. `uiautomator dump` works for reading screens,
+  `screencap` does not.
+- Debug order that worked: `enabled=3` on koho -> `pm enable` -> reboot -> `enabled=3` again -> freeze list.
+  Always check `dumpsys package <pkg> | grep enabled=` after a reboot, not before.
 - KOReader has no HOME intent filter, so it cannot be set as home directly. A launcher that only starts
   KOReader and finishes (`koho`) is the thin solution; falling back to the stock launcher when KOReader
   is unavailable keeps the device usable.
